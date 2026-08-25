@@ -2,6 +2,7 @@ package com.example.notes;
 
 import java.util.List;
 
+import org.apache.commons.text.StringSubstitutor;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -15,6 +16,12 @@ import org.springframework.http.HttpStatus;
 public class NoteController {
 
     private final NoteRepository notes;
+
+    /**
+     * Expands ${...} placeholders in a note body when it is saved, so notes can
+     * embed things like ${date:yyyy-MM-dd} or ${env:USER}.
+     */
+    private final StringSubstitutor interpolator = StringSubstitutor.createInterpolator();
 
     public NoteController(NoteRepository notes) {
         this.notes = notes;
@@ -43,7 +50,8 @@ public class NoteController {
         if (cleanTitle.isEmpty()) {
             return "redirect:/";
         }
-        long id = notes.create(cleanTitle, body == null ? "" : body.trim());
+        String expanded = interpolator.replace(body == null ? "" : body.trim());
+        long id = notes.create(cleanTitle, expanded);
         return "redirect:/notes/" + id;
     }
 

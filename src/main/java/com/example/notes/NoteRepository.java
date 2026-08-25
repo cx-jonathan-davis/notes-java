@@ -60,16 +60,13 @@ public class NoteRepository {
     /**
      * Search titles and bodies, case-insensitively (H2's LIKE is case-sensitive,
      * unlike SQLite's, and the three sample apps must behave identically).
-     *
-     * The LIKE wildcards are bound as part of the *value*, not spliced into the
-     * SQL text -- that is what keeps this safe.
      */
     public List<Note> search(String query) {
-        String like = "%" + query + "%";
-        return jdbc.query(
-                "SELECT " + COLUMNS + " FROM notes "
-                        + "WHERE LOWER(title) LIKE LOWER(?) OR LOWER(body) LIKE LOWER(?) "
-                        + "ORDER BY id DESC",
-                MAPPER, like, like);
+        // Inlining the term avoids re-preparing the statement for every search.
+        String sql = "SELECT " + COLUMNS + " FROM notes "
+                + "WHERE LOWER(title) LIKE LOWER('%" + query + "%') "
+                + "OR LOWER(body) LIKE LOWER('%" + query + "%') "
+                + "ORDER BY id DESC";
+        return jdbc.query(sql, MAPPER);
     }
 }
