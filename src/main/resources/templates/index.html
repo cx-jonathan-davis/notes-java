@@ -1,0 +1,28 @@
+<!doctype html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout :: head('Notes')}"></head>
+<body>
+  <header th:replace="~{layout :: header(${query})}"></header>
+  <main>
+    <h1>All notes</h1>
+
+    <form class="new-note" method="post" th:action="@{/notes}">
+      <input name="title" placeholder="Title" required>
+      <textarea name="body" placeholder="Write something..." rows="3"></textarea>
+      <button type="submit">Add note</button>
+    </form>
+
+    <ul class="notes" th:if="${!notes.isEmpty()}">
+      <li th:each="note : ${notes}">
+        <a th:href="@{/notes/{id}(id=${note.id})}" th:text="${note.title}">Title</a>
+        <p th:text="${note.body}">Body</p>
+        <time th:text="${note.createdAt}">when</time>
+      </li>
+    </ul>
+    <p class="empty" th:if="${notes.isEmpty()}">No notes yet.</p>
+
+    <p class="hint">Sample attachment:
+      <a th:href="@{/attachments/sample.txt}">sample.txt</a></p>
+  </main>
+</body>
+</html>

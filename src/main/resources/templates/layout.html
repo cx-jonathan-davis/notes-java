@@ -1,0 +1,24 @@
+<!doctype html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:fragment="head(title)">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title th:text="${title}">Notes</title>
+  <link rel="stylesheet" th:href="@{/style.css}">
+</head>
+<body>
+  <header th:fragment="header(query)">
+    <a class="brand" th:href="@{/}">Notes</a>
+    <form class="search" th:action="@{/search}" method="get">
+      <input type="search" name="q" placeholder="Search notes" th:value="${query}">
+    </form>
+    <nav>
+      <th:block th:if="${session != null and session.username != null}">
+        <span class="who" th:text="${session.username}">user</span>
+        <form method="post" th:action="@{/logout}"><button type="submit">Log out</button></form>
+      </th:block>
+      <a th:unless="${session != null and session.username != null}" th:href="@{/login}">Log in</a>
+    </nav>
+  </header>
+</body>
+</html>

@@ -1,0 +1,24 @@
+<!doctype html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout :: head('Search')}"></head>
+<body>
+  <header th:replace="~{layout :: header(${query})}"></header>
+  <main>
+    <h1>Search</h1>
+    <th:block th:if="${!#strings.isEmpty(query)}">
+      <p class="summary">
+        <span th:text="${results.size()}">0</span> result(s) for
+        &ldquo;<span th:text="${query}">q</span>&rdquo;
+      </p>
+      <ul class="notes">
+        <li th:each="note : ${results}">
+          <a th:href="@{/notes/{id}(id=${note.id})}" th:text="${note.title}">Title</a>
+          <p th:text="${note.body}">Body</p>
+        </li>
+        <li class="empty" th:if="${results.isEmpty()}">Nothing matched.</li>
+      </ul>
+    </th:block>
+    <p class="empty" th:if="${#strings.isEmpty(query)}">Type something in the search box above.</p>
+  </main>
+</body>
+</html>
