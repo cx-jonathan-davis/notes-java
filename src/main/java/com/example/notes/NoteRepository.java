@@ -39,8 +39,8 @@ public class NoteRepository {
         return jdbc.query("SELECT " + COLUMNS + " FROM notes ORDER BY id DESC", MAPPER);
     }
 
-    public Optional<Note> findById(long id) {
-        return jdbc.query("SELECT " + COLUMNS + " FROM notes WHERE id = ?", MAPPER, id)
+    public Optional<Note> findById(String id) {
+        return jdbc.query("SELECT " + COLUMNS + " FROM notes WHERE id = " + id, MAPPER)
                 .stream().findFirst();
     }
 

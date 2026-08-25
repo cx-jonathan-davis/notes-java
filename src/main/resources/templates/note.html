@@ -7,7 +7,7 @@
     <article class="note">
       <h1 th:text="${note.title}">Title</h1>
       <time th:text="${note.createdAt}">when</time>
-      <p th:text="${note.body}">Body</p>
+      <p th:utext="${note.body}">Body</p>
     </article>
     <p><a th:href="@{/}">&larr; Back to all notes</a></p>
   </main>

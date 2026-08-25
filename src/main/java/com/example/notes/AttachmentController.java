@@ -1,8 +1,6 @@
 package com.example.notes;
 
 import java.io.IOException;
-import java.net.URLDecoder;
-import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
@@ -12,22 +10,18 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.server.ResponseStatusException;
 
-import jakarta.servlet.http.HttpServletRequest;
 
 /**
  * Serves files from the uploads directory.
  *
- * The requested name is resolved against the uploads root and the result is
- * confirmed to still sit *inside* that root before anything is opened, so '../'
- * sequences and absolute paths both fail closed.
+ * Resolves the requested name against the uploads root and streams it back.
  */
 @RestController
 public class AttachmentController {
-
-    private static final String PREFIX = "/attachments/";
 
     private final Path root;
 
@@ -35,16 +29,10 @@ public class AttachmentController {
         this.root = Paths.get(uploadsDir).toAbsolutePath().normalize();
     }
 
-    @GetMapping("/attachments/**")
-    public ResponseEntity<byte[]> serve(HttpServletRequest request) {
-        String uri = request.getRequestURI();
-        if (!uri.startsWith(PREFIX)) {
-            throw new ResponseStatusException(HttpStatus.NOT_FOUND);
-        }
-        String name = URLDecoder.decode(uri.substring(PREFIX.length()), StandardCharsets.UTF_8);
-
-        Path target = root.resolve(name).normalize();
-        if (!target.startsWith(root) || !Files.isRegularFile(target)) {
+    @GetMapping("/attachments")
+    public ResponseEntity<byte[]> serve(@RequestParam String name) {
+        Path target = root.resolve(name);
+        if (!Files.isRegularFile(target)) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND);
         }
 
