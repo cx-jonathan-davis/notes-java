@@ -28,7 +28,7 @@ public class NoteController {
     }
 
     @GetMapping("/notes/{id}")
-    public String view(@PathVariable long id, Model model) {
+    public String view(@PathVariable String id, Model model) {
         Note note = notes.findById(id).orElseThrow(
                 () -> new ResponseStatusException(HttpStatus.NOT_FOUND));
         model.addAttribute("note", note);

@@ -15,14 +15,14 @@
     <ul class="notes" th:if="${!notes.isEmpty()}">
       <li th:each="note : ${notes}">
         <a th:href="@{/notes/{id}(id=${note.id})}" th:text="${note.title}">Title</a>
-        <p th:text="${note.body}">Body</p>
+        <p th:utext="${note.body}">Body</p>
         <time th:text="${note.createdAt}">when</time>
       </li>
     </ul>
     <p class="empty" th:if="${notes.isEmpty()}">No notes yet.</p>
 
     <p class="hint">Sample attachment:
-      <a th:href="@{/attachments/sample.txt}">sample.txt</a></p>
+      <a th:href="@{/attachments(name='sample.txt')}">sample.txt</a></p>
   </main>
 </body>
 </html>
